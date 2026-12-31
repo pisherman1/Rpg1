@@ -1,7 +1,5 @@
 package com.rpg1.core
 
-import java.util.EnumMap
-
 class Hero(
     name: String,
     val race: Race,
@@ -18,7 +16,7 @@ class Hero(
     var xp = 0
         private set
 
-    val equipment: MutableMap<ItemSlot, Item> = EnumMap(ItemSlot::class.java)
+    val equipment: MutableMap<ItemSlot, Item> = mutableMapOf()
 
     /** Effective scores: base scores, raised by items such as an Amulet of Health. */
     override val abilities: AbilityScores
@@ -60,7 +58,7 @@ class Hero(
     fun has(feature: Feature) = subclass == feature.subclass && level >= feature.level
 
     /** Remaining uses of limited features; absent means full. */
-    private val resourcesUsed: MutableMap<Resource, Int> = EnumMap(Resource::class.java)
+    private val resourcesUsed: MutableMap<Resource, Int> = mutableMapOf()
 
     fun maxUses(r: Resource): Int = when (r) {
         Resource.SMITE -> if (has(Feature.DIVINE_SMITE)) (if (level >= 7) 3 else 2) else 0

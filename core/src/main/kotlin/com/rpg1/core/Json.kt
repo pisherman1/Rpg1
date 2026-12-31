@@ -45,7 +45,7 @@ object Json {
             c == '\n' -> sb.append("\\n")
             c == '\r' -> sb.append("\\r")
             c == '\t' -> sb.append("\\t")
-            c < ' ' -> sb.append("\\u%04x".format(c.code))
+            c < ' ' -> sb.append("\\u").append(c.code.toString(16).padStart(4, '0'))
             else -> sb.append(c)
         }
         sb.append('"')

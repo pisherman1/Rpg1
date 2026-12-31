@@ -1,9 +1,6 @@
 package com.rpg1.render
 
 import com.rpg1.render.Gl.Companion as GL
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -45,8 +42,8 @@ class WorldRenderer(private val gl: Gl, private val atlas: Atlas) {
     private val bloomA = Target()
     private val bloomB = Target()
 
-    private val vertices: FloatBuffer = ByteBuffer.allocateDirect(MAX_QUADS * 4 * FLOATS_PER_VERTEX * 4)
-        .order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private val vertices = FloatArray(MAX_QUADS * 4 * FLOATS_PER_VERTEX)
+    private var vertexCount = 0
     private var quadCount = 0
 
     /** (Re)creates all GL objects; call when the surface (and its context) is created. */
@@ -60,10 +57,8 @@ class WorldRenderer(private val gl: Gl, private val atlas: Atlas) {
 
         atlasTex = texture(GL.NEAREST)
         val bytes = atlas.rgbaBytes()
-        val buf = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
-        buf.flip()
         gl.pixelStorei(GL.UNPACK_ALIGNMENT, 1)
-        gl.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA8, atlas.width, atlas.height, GL.RGBA, GL.UNSIGNED_BYTE, buf)
+        gl.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA8, atlas.width, atlas.height, GL.RGBA, GL.UNSIGNED_BYTE, bytes)
 
         visTex = texture(GL.LINEAR)
         visW = 0
@@ -73,22 +68,26 @@ class WorldRenderer(private val gl: Gl, private val atlas: Atlas) {
         gl.bindVertexArray(quadVao)
         quadVbo = gl.genBuffer()
         gl.bindBuffer(GL.ARRAY_BUFFER, quadVbo)
-        gl.bufferData(GL.ARRAY_BUFFER, vertices.capacity() * 4, null, GL.DYNAMIC_DRAW)
+        gl.bufferData(GL.ARRAY_BUFFER, vertices.size * 4, null, GL.DYNAMIC_DRAW)
         val stride = FLOATS_PER_VERTEX * 4
         gl.vertexAttribPointer(0, 2, GL.FLOAT, false, stride, 0)
         gl.vertexAttribPointer(1, 2, GL.FLOAT, false, stride, 8)
         gl.vertexAttribPointer(2, 4, GL.FLOAT, false, stride, 16)
         gl.vertexAttribPointer(3, 1, GL.FLOAT, false, stride, 32)
         for (i in 0..3) gl.enableVertexAttribArray(i)
-        val indices = ByteBuffer.allocateDirect(MAX_QUADS * 6 * 2).order(ByteOrder.nativeOrder()).asShortBuffer()
+        val indices = ShortArray(MAX_QUADS * 6)
+        var ii = 0
         for (q in 0 until MAX_QUADS) {
             val v = q * 4
-            indices.put(v.toShort()).put((v + 1).toShort()).put((v + 2).toShort())
-            indices.put(v.toShort()).put((v + 2).toShort()).put((v + 3).toShort())
+            indices[ii++] = v.toShort()
+            indices[ii++] = (v + 1).toShort()
+            indices[ii++] = (v + 2).toShort()
+            indices[ii++] = v.toShort()
+            indices[ii++] = (v + 2).toShort()
+            indices[ii++] = (v + 3).toShort()
         }
-        indices.flip()
         gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, gl.genBuffer())
-        gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, MAX_QUADS * 6 * 2, indices, GL.STATIC_DRAW)
+        gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, MAX_QUADS * 6 * 2, indices.toLeBytes(), GL.STATIC_DRAW)
         gl.bindVertexArray(0)
         emptyVao = gl.genVertexArray()
 
@@ -159,17 +158,25 @@ class WorldRenderer(private val gl: Gl, private val atlas: Atlas) {
     // --- Quad batching -------------------------------------------------------
 
     private fun vertex(x: Float, y: Float, u: Float, v: Float, r: Float, g: Float, b: Float, a: Float, flash: Float) {
-        vertices.put(x).put(y).put(u).put(v).put(r).put(g).put(b).put(a).put(flash)
+        vertices[vertexCount++] = x
+        vertices[vertexCount++] = y
+        vertices[vertexCount++] = u
+        vertices[vertexCount++] = v
+        vertices[vertexCount++] = r
+        vertices[vertexCount++] = g
+        vertices[vertexCount++] = b
+        vertices[vertexCount++] = a
+        vertices[vertexCount++] = flash
     }
 
     private fun flush() {
         if (quadCount == 0) return
-        vertices.flip()
+        val bytes = vertices.toLeBytes(vertexCount)
         gl.bindVertexArray(quadVao)
         gl.bindBuffer(GL.ARRAY_BUFFER, quadVbo)
-        gl.bufferSubData(GL.ARRAY_BUFFER, 0, vertices.limit() * 4, vertices)
+        gl.bufferSubData(GL.ARRAY_BUFFER, 0, bytes.size, bytes)
         gl.drawElements(GL.TRIANGLES, quadCount * 6, GL.UNSIGNED_SHORT, 0)
-        vertices.clear()
+        vertexCount = 0
         quadCount = 0
     }
 
@@ -307,18 +314,10 @@ class WorldRenderer(private val gl: Gl, private val atlas: Atlas) {
         bindTex(0, 0)
     }
 
-    private var visBuffer: ByteBuffer? = null
-
     private fun uploadVis(f: WorldFrame) {
-        val size = f.vis.size
-        val buf = visBuffer?.takeIf { it.capacity() >= size }
-            ?: ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder()).also { visBuffer = it }
-        buf.clear()
-        buf.put(f.vis)
-        buf.flip()
         gl.bindTexture(GL.TEXTURE_2D, visTex)
         gl.pixelStorei(GL.UNPACK_ALIGNMENT, 1)
-        gl.texImage2D(GL.TEXTURE_2D, 0, GL.RG8, f.visW, f.visH, GL.RG, GL.UNSIGNED_BYTE, buf)
+        gl.texImage2D(GL.TEXTURE_2D, 0, GL.RG8, f.visW, f.visH, GL.RG, GL.UNSIGNED_BYTE, f.vis)
         visW = f.visW
         visH = f.visH
     }

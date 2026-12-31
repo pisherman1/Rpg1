@@ -1,10 +1,9 @@
 package com.rpg1.render
 
-import java.nio.Buffer
-
 /**
  * The slice of OpenGL ES 3.0 the renderer uses. Android implements it with GLES30;
- * a desktop implementation lets the exact same renderer run headless for previews.
+ * a browser implementation uses WebGL 2. Buffer payloads are raw bytes so the same
+ * renderer can run on the JVM and on Kotlin/Wasm.
  */
 interface Gl {
     fun createShader(type: Int): Int
@@ -29,8 +28,8 @@ interface Gl {
     fun bindVertexArray(vao: Int)
     fun genBuffer(): Int
     fun bindBuffer(target: Int, buffer: Int)
-    fun bufferData(target: Int, sizeBytes: Int, data: Buffer?, usage: Int)
-    fun bufferSubData(target: Int, offsetBytes: Int, sizeBytes: Int, data: Buffer)
+    fun bufferData(target: Int, sizeBytes: Int, data: ByteArray?, usage: Int)
+    fun bufferSubData(target: Int, offsetBytes: Int, sizeBytes: Int, data: ByteArray)
     fun vertexAttribPointer(index: Int, size: Int, type: Int, normalized: Boolean, stride: Int, offset: Int)
     fun enableVertexAttribArray(index: Int)
     fun drawElements(mode: Int, count: Int, type: Int, offset: Int)
@@ -40,7 +39,7 @@ interface Gl {
     fun bindTexture(target: Int, texture: Int)
     fun activeTexture(unit: Int)
     fun texParameteri(target: Int, name: Int, value: Int)
-    fun texImage2D(target: Int, level: Int, internalFormat: Int, width: Int, height: Int, format: Int, type: Int, data: Buffer?)
+    fun texImage2D(target: Int, level: Int, internalFormat: Int, width: Int, height: Int, format: Int, type: Int, data: ByteArray?)
     fun pixelStorei(name: Int, value: Int)
 
     fun genFramebuffer(): Int
@@ -56,7 +55,7 @@ interface Gl {
     fun blendFunc(src: Int, dst: Int)
     fun getError(): Int
 
-    /** Constants share values between OpenGL ES 3.0 and desktop OpenGL. */
+    /** Constants share values between OpenGL ES 3.0, desktop OpenGL and WebGL 2. */
     companion object {
         const val VERTEX_SHADER = 0x8B31
         const val FRAGMENT_SHADER = 0x8B30
@@ -94,4 +93,28 @@ interface Gl {
         const val SRC_ALPHA = 0x0302
         const val ONE_MINUS_SRC_ALPHA = 0x0303
     }
+}
+
+/** Little-endian float bytes, matching GLES/WebGL buffer uploads. */
+fun FloatArray.toLeBytes(count: Int = size): ByteArray {
+    val out = ByteArray(count * 4)
+    for (i in 0 until count) {
+        val bits = this[i].toRawBits()
+        val o = i * 4
+        out[o] = bits.toByte()
+        out[o + 1] = (bits shr 8).toByte()
+        out[o + 2] = (bits shr 16).toByte()
+        out[o + 3] = (bits shr 24).toByte()
+    }
+    return out
+}
+
+fun ShortArray.toLeBytes(count: Int = size): ByteArray {
+    val out = ByteArray(count * 2)
+    for (i in 0 until count) {
+        val v = this[i].toInt()
+        out[i * 2] = v.toByte()
+        out[i * 2 + 1] = (v shr 8).toByte()
+    }
+    return out
 }

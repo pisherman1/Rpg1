@@ -14,7 +14,8 @@ To build locally you need the Android SDK (API 35) and JDK 17:
 
 ```sh
 ./gradlew :app:assembleDebug                  # APK in app/build/outputs/apk/debug/
-./gradlew -PcoreOnly=true :core:test :render:test :audio:test   # no Android SDK needed
+./gradlew :core:jvmTest :render:jvmTest :audio:jvmTest
+./gradlew -PcoreOnly=true :web:wasmJsBrowserDistribution   # static site, see WEB.md
 ```
 
 ## Playing
@@ -138,7 +139,8 @@ between exploring and combat, and both can be turned off in the Menu.
   on desktop OpenGL.
 - `audio/` — pure Kotlin synthesizer (`Synth`), sound-effect designs (`Sfx`) and the music
   sequencer with its compositions (`Music`).
-- `app/` — the Android frontend: `WorldSurfaceView` (GL), `GameView` (Canvas UI) and
-  `MainActivity`.
+- `ui/` — shared Canvas UI used by Android and the browser.
+- `app/` — the Android frontend: `WorldSurfaceView` (GL), `GameView` and `MainActivity`.
+- `web/` — the browser frontend (Kotlin/Wasm). Build and host it as described in `WEB.md`.
 
 Monster stat blocks are adapted from the D&D 5e System Reference Document 5.1 (CC BY 4.0).

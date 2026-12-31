@@ -166,13 +166,16 @@ object Dsp {
     /** 16-bit mono PCM WAV file bytes. */
     fun wav(pcm: ShortArray, rate: Int): ByteArray {
         val dataLen = pcm.size * 2
-        val out = java.io.ByteArrayOutputStream(44 + dataLen)
-        fun int(v: Int) { out.write(v and 255); out.write((v shr 8) and 255); out.write((v shr 16) and 255); out.write((v shr 24) and 255) }
-        fun short(v: Int) { out.write(v and 255); out.write((v shr 8) and 255) }
-        out.write("RIFF".toByteArray()); int(36 + dataLen); out.write("WAVE".toByteArray())
-        out.write("fmt ".toByteArray()); int(16); short(1); short(1); int(rate); int(rate * 2); short(2); short(16)
-        out.write("data".toByteArray()); int(dataLen)
+        val out = ByteArray(44 + dataLen)
+        var i = 0
+        fun byte(v: Int) { out[i++] = v.toByte() }
+        fun int(v: Int) { byte(v); byte(v shr 8); byte(v shr 16); byte(v shr 24) }
+        fun short(v: Int) { byte(v); byte(v shr 8) }
+        fun ascii(s: String) { for (c in s) byte(c.code) }
+        ascii("RIFF"); int(36 + dataLen); ascii("WAVE")
+        ascii("fmt "); int(16); short(1); short(1); int(rate); int(rate * 2); short(2); short(16)
+        ascii("data"); int(dataLen)
         for (s in pcm) short(s.toInt())
-        return out.toByteArray()
+        return out
     }
 }

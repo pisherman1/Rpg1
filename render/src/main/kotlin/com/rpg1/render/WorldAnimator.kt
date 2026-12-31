@@ -11,7 +11,7 @@ import com.rpg1.core.Phase
 import com.rpg1.core.Point
 import com.rpg1.core.Tile
 import com.rpg1.core.audio.SoundId
-import java.util.IdentityHashMap
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor
@@ -61,7 +61,7 @@ class WorldAnimator(private val atlas: Atlas) {
 
     class FloatText(val x: Float, val y: Float, val text: String, val kind: FxKind, var age: Float)
 
-    private val anims = IdentityHashMap<Creature, Anim>()
+    private val anims = HashMap<Creature, Anim>()
     private val ghosts = mutableListOf<Ghost>()
     private val projectiles = mutableListOf<Projectile>()
     private val pulses = mutableListOf<Pulse>()
@@ -121,7 +121,7 @@ class WorldAnimator(private val atlas: Atlas) {
 
         val heroes = g.livingHeroes
         val visibleMonsters = g.monsters
-        val present = IdentityHashMap<Creature, Boolean>()
+        val present = HashMap<Creature, Boolean>()
         for (c in heroes + visibleMonsters) {
             present[c] = true
             val a = anims.getOrPut(c) { Anim((c.x * TILE).toFloat(), (c.y * TILE).toFloat()) }
@@ -454,7 +454,7 @@ class WorldAnimator(private val atlas: Atlas) {
         }
         for ((c, x, y) in draws) {
             val a = anims[c]
-            val lunge = a?.let { if (it.lungeT > 0f) sin((1f - it.lungeT / LUNGE_TIME) * Math.PI.toFloat()) * 4f else 0f } ?: 0f
+            val lunge = a?.let { if (it.lungeT > 0f) sin((1f - it.lungeT / LUNGE_TIME) * PI.toFloat()) * 4f else 0f } ?: 0f
             val lx = (a?.lungeX ?: 0f) * lunge
             val ly = (a?.lungeY ?: 0f) * lunge
             val flash = a?.flash ?: 0f

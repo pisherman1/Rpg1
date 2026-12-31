@@ -1,0 +1,10 @@
+{
+  "buildCommand": "./gradlew -PcoreOnly=true :web:wasmJsBrowserDistribution",
+  "outputDirectory": "web/build/dist/wasmJs/productionExecutable",
+  "headers": [
+    {
+      "source": "/(.*)\\.wasm",
+      "headers": [{ "key": "Content-Type", "value": "application/wasm" }]
+    }
+  ]
+}
