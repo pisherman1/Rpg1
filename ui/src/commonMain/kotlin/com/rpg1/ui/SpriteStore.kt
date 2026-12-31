@@ -1,6 +1,5 @@
-package com.rpg1.app
+package com.rpg1.ui
 
-import android.graphics.Bitmap
 import com.rpg1.core.CharClass
 import com.rpg1.core.Gender
 import com.rpg1.core.MonsterType
@@ -9,21 +8,20 @@ import com.rpg1.core.art.Sprite
 import com.rpg1.core.art.Sprites
 import com.rpg1.render.HeroArt
 
-/** Bitmaps of the text sprites for the Canvas UI (portraits, turn order, fallback map). */
-object SpriteCache {
-    private val cache = HashMap<String, Bitmap>()
+/** Pixel data of the text sprites for the Canvas UI (portraits, turn order, fallback map). */
+object SpriteStore {
+    private val cache = HashMap<String, IntArray>()
 
-    private fun bitmap(key: String, make: () -> IntArray): Bitmap =
-        cache.getOrPut(key) { Bitmap.createBitmap(make(), 16, 16, Bitmap.Config.ARGB_8888) }
+    private fun pixels(key: String, make: () -> IntArray): IntArray = cache.getOrPut(key, make)
 
-    fun get(sprite: Sprite) = bitmap(sprite.name) { sprite.pixels() }
+    fun get(sprite: Sprite) = pixels(sprite.name) { sprite.pixels() }
 
-    fun hero(race: Race, cls: CharClass, gender: Gender = Gender.MALE): Bitmap =
-        bitmap("hero_${cls.name}_${race.name}_${gender.name}") { HeroArt.pixels(race, cls, gender) }
+    fun hero(race: Race, cls: CharClass, gender: Gender = Gender.MALE): IntArray =
+        pixels("hero_${cls.name}_${race.name}_${gender.name}") { HeroArt.pixels(race, cls, gender) }
 
     fun heroScale(race: Race) = HeroArt.scale(race)
 
-    fun monster(type: MonsterType): Bitmap = get(
+    fun monster(type: MonsterType): IntArray = get(
         when (type) {
             MonsterType.GIANT_RAT -> Sprites.GIANT_RAT
             MonsterType.KOBOLD -> Sprites.KOBOLD

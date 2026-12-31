@@ -5,7 +5,7 @@ enum class Ability(val label: String) {
     INT("Intelligence"), WIS("Wisdom"), CHA("Charisma"),
 }
 
-fun abilityModifier(score: Int): Int = Math.floorDiv(score - 10, 2)
+fun abilityModifier(score: Int): Int = (score - 10).floorDiv(2)
 
 fun formatModifier(mod: Int): String = if (mod >= 0) "+$mod" else "$mod"
 

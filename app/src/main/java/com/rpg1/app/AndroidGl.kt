@@ -2,7 +2,8 @@ package com.rpg1.app
 
 import android.opengl.GLES30 as G
 import com.rpg1.render.Gl
-import java.nio.Buffer
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /** The renderer's GL interface backed by Android's OpenGL ES 3.0. */
 class AndroidGl : Gl {
@@ -11,6 +12,11 @@ class AndroidGl : Gl {
     private inline fun gen(block: (IntArray) -> Unit): Int {
         block(one)
         return one[0]
+    }
+
+    private fun buf(data: ByteArray?): ByteBuffer? {
+        if (data == null) return null
+        return ByteBuffer.allocateDirect(data.size).order(ByteOrder.nativeOrder()).put(data).also { it.flip() }
     }
 
     override fun createShader(type: Int) = G.glCreateShader(type)
@@ -41,9 +47,10 @@ class AndroidGl : Gl {
     override fun bindVertexArray(vao: Int) = G.glBindVertexArray(vao)
     override fun genBuffer() = gen { G.glGenBuffers(1, it, 0) }
     override fun bindBuffer(target: Int, buffer: Int) = G.glBindBuffer(target, buffer)
-    override fun bufferData(target: Int, sizeBytes: Int, data: Buffer?, usage: Int) = G.glBufferData(target, sizeBytes, data, usage)
-    override fun bufferSubData(target: Int, offsetBytes: Int, sizeBytes: Int, data: Buffer) =
-        G.glBufferSubData(target, offsetBytes, sizeBytes, data)
+    override fun bufferData(target: Int, sizeBytes: Int, data: ByteArray?, usage: Int) =
+        G.glBufferData(target, sizeBytes, buf(data), usage)
+    override fun bufferSubData(target: Int, offsetBytes: Int, sizeBytes: Int, data: ByteArray) =
+        G.glBufferSubData(target, offsetBytes, sizeBytes, buf(data))
     override fun vertexAttribPointer(index: Int, size: Int, type: Int, normalized: Boolean, stride: Int, offset: Int) =
         G.glVertexAttribPointer(index, size, type, normalized, stride, offset)
     override fun enableVertexAttribArray(index: Int) = G.glEnableVertexAttribArray(index)
@@ -54,8 +61,8 @@ class AndroidGl : Gl {
     override fun bindTexture(target: Int, texture: Int) = G.glBindTexture(target, texture)
     override fun activeTexture(unit: Int) = G.glActiveTexture(unit)
     override fun texParameteri(target: Int, name: Int, value: Int) = G.glTexParameteri(target, name, value)
-    override fun texImage2D(target: Int, level: Int, internalFormat: Int, width: Int, height: Int, format: Int, type: Int, data: Buffer?) =
-        G.glTexImage2D(target, level, internalFormat, width, height, 0, format, type, data)
+    override fun texImage2D(target: Int, level: Int, internalFormat: Int, width: Int, height: Int, format: Int, type: Int, data: ByteArray?) =
+        G.glTexImage2D(target, level, internalFormat, width, height, 0, format, type, buf(data))
     override fun pixelStorei(name: Int, value: Int) = G.glPixelStorei(name, value)
 
     override fun genFramebuffer() = gen { G.glGenFramebuffers(1, it, 0) }

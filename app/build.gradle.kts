@@ -44,6 +44,5 @@ android {
 }
 
 dependencies {
-    implementation(project(":render"))
-    implementation(project(":audio"))
+    implementation(project(":ui"))
 }

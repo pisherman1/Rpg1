@@ -11,18 +11,23 @@ import android.view.WindowInsetsController
 import android.widget.EditText
 import android.widget.FrameLayout
 import com.rpg1.render.WorldFrame
+import com.rpg1.ui.GameSession
 
 class MainActivity : Activity(), GameView.Host {
+    companion object {
+        private var session: GameSession? = null
+    }
+
     private lateinit var gameView: GameView
     private lateinit var worldView: WorldSurfaceView
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        GameSession.init(this)
+        if (session == null) {
+            session = GameSession(AndroidSaveStore(applicationContext)) { System.currentTimeMillis() }
+        }
         GameAudio.init(this)
-        // The GL world renders underneath; the Canvas UI draws on top and leaves the map area clear.
         worldView = WorldSurfaceView(this) { gameView.useCanvasWorld() }
-        gameView = GameView(this, this)
+        gameView = GameView(this, this, session!!)
         setContentView(FrameLayout(this).apply {
             addView(worldView)
             addView(gameView)
@@ -41,7 +46,7 @@ class MainActivity : Activity(), GameView.Host {
         super.onPause()
         worldView.onPause()
         GameAudio.pause()
-        GameSession.autosave()
+        session?.autosave()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

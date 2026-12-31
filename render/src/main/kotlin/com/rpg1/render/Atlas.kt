@@ -138,7 +138,7 @@ class Atlas private constructor(
             val cols = 16
             val rows = (entries.size + cols - 1) / cols
             val w = cols * CELL
-            val h = Integer.highestOneBit(rows * CELL - 1) shl 1
+            val h = (rows * CELL - 1).takeHighestOneBit() shl 1
             val px = IntArray(w * h)
             val regions = mutableListOf<FloatArray>()
             val ids = mutableMapOf<String, Int>()

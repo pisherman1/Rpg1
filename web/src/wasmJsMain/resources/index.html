@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Dungeon Delver</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0e0b14; }
+        #stage { position: relative; width: 100%; height: 100%; }
+        canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+        #world { z-index: 0; }
+        #ui { z-index: 1; }
+        #nameBox {
+            display: none; position: absolute; inset: 0; z-index: 2;
+            background: rgba(0,0,0,0.55); align-items: center; justify-content: center;
+        }
+        #nameBox.open { display: flex; }
+        #nameCard {
+            background: #1c1626; color: #ede6f5; border: 3px solid #f2c641;
+            padding: 20px 24px; min-width: 260px; font-family: monospace;
+        }
+        #nameCard h2 { margin: 0 0 12px; color: #f2c641; font-size: 18px; }
+        #nameInput {
+            width: 100%; box-sizing: border-box; font: 16px monospace;
+            background: #2a2238; color: #ede6f5; border: 2px solid #4e4266; padding: 8px;
+        }
+        #nameCard .row { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+        #nameCard button {
+            font: 14px monospace; background: #3a2f4e; color: #ede6f5;
+            border: 2px solid #4e4266; padding: 6px 12px; cursor: pointer;
+        }
+        #hint {
+            position: absolute; left: 8px; top: 8px; z-index: 2;
+            color: #8c82a0; font: 12px monospace; pointer-events: none;
+            background: rgba(14,11,20,0.7); padding: 4px 8px;
+        }
+        #hint.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="stage">
+        <canvas id="world"></canvas>
+        <canvas id="ui"></canvas>
+        <div id="nameBox">
+            <div id="nameCard">
+                <h2>Hero name</h2>
+                <input id="nameInput" maxlength="12" />
+                <div class="row">
+                    <button id="nameCancel" type="button">Cancel</button>
+                    <button id="nameOk" type="button">OK</button>
+                </div>
+            </div>
+        </div>
+        <div id="hint">Tap or click · WASD / arrows to move · Space ends a turn · Esc closes menus</div>
+    </div>
+    <script src="bridge.js"></script>
+    <script src="dungeon-delver.js"></script>
+</body>
+</html>
